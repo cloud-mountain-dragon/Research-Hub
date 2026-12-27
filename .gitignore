@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.vite/
+public/snapshot.json
+*.local
+.DS_Store

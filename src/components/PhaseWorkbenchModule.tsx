@@ -170,18 +170,22 @@ export const PhaseWorkbenchModule: React.FC = () => {
           </div>
         </div>
 
-        {/* Sink Mode Academic Verification Callout */}
+        {/* Sink Mode Verified Banner */}
         {mode === 'sink' && (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-xs text-emerald-950 dark:text-emerald-100 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div className="space-y-1 leading-relaxed">
               <div className="font-bold">
-                [推导/待人工核验] 反向相序（Sink / Energierückgewinnung）相序与边界损耗说明
+                ✅ [Day 4 Python 逐相核验通过 · 待 AP4 Cadence 电路级复核] 反向相序（Sink / Energierückgewinnung）精确解
               </div>
               <p>
-                Butzen 2019 原文仅推导了正向降压/升压供电（Source）模式。此处按时间反演（环形非交叠时钟计数器反转，
-                <span className="font-mono">φ₀ → φ₁₇ → φ₁₆ → ... → φ₁</span>）构造反向相序：所有软充电中间轨仍保持严格的 2-Core 偶数/奇数拍无冲突配对，且供荷/受荷角色互换，从而将容性负载（Piezo-MEMS）储存的电荷经顶/底板软充电逐步泵回{' '}
-                <span className="font-mono">V_in</span>。由于有限 <span className="font-mono">M=N=4</span> 下硬切换边界位于相反端，精确的反向 <span className="font-mono">q_out,sink</span> 与回馈效率需在 Day 4 Python 逐相电荷守恒仿真中核验。
+                时钟时间反演（<span className="font-mono">φ₀ → φ₁₇ → ... → φ₁</span>）已由{' '}
+                <span className="font-mono">cscr_m4_exact_phase_model.py</span> 以{' '}
+                <span className="font-mono">4.44×10⁻¹⁶</span> 精度验证（含 Outphasing 4 轨严格等价）：等效回转器仅跨导反号（
+                <span className="font-mono">Y → −Y</span>），<span className="font-mono">R_A, R_B, R_C</span> 不变，精确方程为{' '}
+                <span className="font-mono font-semibold">q_out,sink/C_tot = −0.72·Vin − 0.48·Vout</span>、
+                <span className="font-mono font-semibold">q_in,sink/C_tot = 0.20·Vin − 1.20·Vout</span>。仅当{' '}
+                <span className="font-mono font-semibold">VCR &gt; 1/6 (16.7%)</span> 时净向电源回馈能量（VCR=0.7 时峰值回收效率 86.58%）。
               </p>
             </div>
           </div>

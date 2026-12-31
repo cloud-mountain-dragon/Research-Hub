@@ -298,5 +298,185 @@
     "explanationDe": "Prozentualer Anteil des innerhalb einer Taktphase tatsächlich abgeschlossenen Ladungsausgleichs. Laut Butzen 2019 (Sec. III-B, Fig. 11) bricht der Wirkungsgrad stark ein, sobald die Schalter keinen nahezu vollständigen Ausgleich zulassen.",
     "source": "Butzen 2019, Sec. III-B, Fig. 11",
     "tags": ["损耗", "Butzen 2019", "AP3"]
+  },
+  {
+    "id": "term-bipolar-spcp",
+    "en": "Bipolar Single-Ended SP-CP",
+    "de": "Bipolare unsymmetrische Seriell-Parallel-Ladungspumpe",
+    "zh": "双极性单端串并联电荷泵",
+    "explanationZh": "Gruber (JSSC 2026) 提出的改进型 SP-CP：每级仅增设一个下拉开关即可在单端输出正负双极性高压（-N_SP·Vin 至 (N_SP+1)·Vin），相比单极性 SP-CP 几乎翻倍 VCR 与 PRF 且省面积超 50%，并保持恒定均值电压 Vin/2。",
+    "explanationDe": "Erweiterte SP-CP nach Gruber (JSSC 2026), die ohne Vollbrücke positive und negative Ausgangsspannungen erzeugt; verdoppelt nahezu VCR und PRF bei über 50 % Flächenersparnis und konstantem Mittelwert Vin/2.",
+    "source": "Gruber JSSC 2026, Sec. II, Fig. 2",
+    "tags": ["Gruber 2026", "SP-CP", "对比基准", "Day 2"]
+  },
+  {
+    "id": "term-binary-cap-divider",
+    "en": "Binary Capacitive Divider",
+    "de": "Binärer kapazitiver Spannungsteiler",
+    "zh": "二进制电容分压器",
+    "explanationZh": "Gruber (CICC 2026) 级联在 SP-CP 末级电压域的 3 级开关电容二分网络（含 CP, CN 与平衡电容 CB），将 33 电平扩展 8 倍至 249 电平（7.96-bit），仅增 9% 面积并将 PRF 最高推至 27。",
+    "explanationDe": "Dreistufiger geschalteter kapazitiver Spannungsteiler am Ausgang einer SP-CP (mit Ausgleichskapazität CB), der die Stufenzahl von 33 auf 249 (7,96 Bit) verachtfacht und bei 2 Stufen den PRF um 47 % steigert.",
+    "source": "Gruber CICC 2026, Sec. II–III, Fig. 2 & Fig. 5",
+    "tags": ["Gruber 2026", "SP-CP", "Day 2"]
+  },
+  {
+    "id": "term-ultrasonic-modulation",
+    "en": "Ultrasonic Modulation MEMS Speaker",
+    "de": "Ultraschall-Modulations-MEMS-Lautsprecher",
+    "zh": "超声调制 MEMS 扬声器",
+    "explanationZh": "将人耳语音基带（如 7 kHz）幅度调制到 100 kHz 超声载波上驱动 MEMS 振膜，依靠声学解调还原可听声音的技术路线；是 Gruber 2026 的目标应用，与本课题“音频基带直驱”形成鲜明对比。",
+    "explanationDe": "Lautsprecherkonzept, bei dem das Audiosignal auf einen Ultraschallträger (z. B. 100 kHz) amplitudenmoduliert und akustisch demoduliert wird; Abgrenzungsmerkmal zur direkten Audioband-Ansteuerung dieser Arbeit.",
+    "source": "Gruber CICC 2026, Sec. I; Aufgabenstellung",
+    "tags": ["Gruber 2026", "音频放大器", "AP1", "Day 2"]
+  },
+  {
+    "id": "term-pmut-cmut",
+    "en": "PMUT / CMUT",
+    "de": "Piezoelektrischer / Kapazitiver mikromechanischer Ultraschallwandler (PMUT / CMUT)",
+    "zh": "压电 / 电容式微机械超声换能器",
+    "explanationZh": "两类典型 MEMS 声学换能器，电学端口均以静态电容 CL 占主导，需高压或低损耗容性驱动；部分 PMUT/CMUT 还需要外部直流偏置电压（如 Gruber JSSC 2026 的 RC 偏置网络）。",
+    "explanationDe": "Mikromechanische Schallwandler auf piezoelektrischer (PMUT) bzw. elektrostatischer (CMUT) Basis mit stark kapazitiver Eingangsimpedanz CL und oft erforderlicher Gleichspannungs-Vorspannung.",
+    "source": "Gruber JSSC 2026, Sec. I & V, Fig. 1 & Fig. 17",
+    "tags": ["Gruber 2026", "负载模型", "Day 2"]
+  },
+  {
+    "id": "term-bts-switch",
+    "en": "Bootstrapped NMOS Switch (BTS)",
+    "de": "Bootstrapped-NMOS-Schalter (BTS)",
+    "zh": "自举 NMOS 开关",
+    "explanationZh": "利用自举电容将开关栅源电压 VGS 维持在恒定高值以实现低且恒定导通电阻的模拟开关。Gruber (CICC 2026 Fig. 6) 拆分快速辅助节点 VG' 显著降低了大主开关切换时的自举电容贯通损耗。",
+    "explanationDe": "Analogschalter mit konstanter Gate-Source-Spannung über eine Bootstrap-Kapazität für linearen Einschaltwiderstand; in Gruber CICC 2026 durch einen schnellen Hilfsknoten VG' verlustoptimiert.",
+    "source": "Gruber CICC 2026, Sec. III, Fig. 6",
+    "tags": ["Gruber 2026", "电路实现", "AP3", "Day 2"]
+  },
+  {
+    "id": "term-floating-level-shifter",
+    "en": "Capacitive Floating Level-Shifter",
+    "de": "Kapazitiver potenzialfreier Pegelwandler (Floating Level-Shifter)",
+    "zh": "电容耦合浮地电平移位器",
+    "explanationZh": "通过高压耦合电容将控制脉冲跨越正负大幅漂移的隔离电压域（如 ±25 V）传递至接收域锁存器的电路，仅耦合电容需承受全摆幅高压，内部晶体管均维持低压。",
+    "explanationDe": "Pegelwandler mit Koppelkondensatoren zur Signalübertragung zwischen stark positiv und negativ schwingenden Spannungsdomänen (±25 V), sodass alle Transistoren als Niedervoltbauelemente ausführbar bleiben.",
+    "source": "Gruber JSSC 2026, Sec. IV-D, Fig. 8",
+    "tags": ["Gruber 2026", "电路实现", "Day 2"]
+  },
+  {
+    "id": "term-soi-cmos",
+    "en": "SOI CMOS (Silicon-on-Insulator)",
+    "de": "SOI-CMOS-Technologie (Silicon-on-Insulator)",
+    "zh": "绝缘体上硅 CMOS 工艺",
+    "explanationZh": "在有源硅层与衬底之间引入埋氧层实现完全体隔离并大幅降低器件寄生电容的工艺。双极性高压 SP-CP 必须依赖 SOI（防止体二极管导通及 1% 寄生上限），而低压单极性 CSCR 可采用低成本标准体硅 CMOS。",
+    "explanationDe": "Halbleiterprozess mit vergrabener Oxidschicht zur vollständigen Substrat-Isolation und Minimierung parasitärer Kapazitäten; für bipolare Hochvolt-SP-CP zwingend, für unipolare Niedervolt-CSCR nicht erforderlich.",
+    "source": "Gruber JSSC 2026, Sec. IV-B & IV-C, Fig. 6",
+    "tags": ["Gruber 2026", "工艺", "对比基准", "Day 2"]
+  },
+  {
+    "id": "term-por",
+    "en": "POR (Power-On Reset)",
+    "de": "Einschalt-Reset-Schaltung (Power-On-Reset, POR)",
+    "zh": "上电复位电路",
+    "explanationZh": "监测每个浮地电压域飞跨电容局部供电电压（带迟滞阈值 VTH/VTL）的电路，确保上电瞬间各开关处于安全并联充电态，防止直通短路与过大浪涌电流。",
+    "explanationDe": "Überwachungsschaltung mit Hysterese in jeder Spannungsdomäne, die beim Hochfahren definierte Schalterzustände erzwingt, Kurzschlüsse verhindert und den Einschaltstrom begrenzt.",
+    "source": "Gruber JSSC 2026, Sec. IV-E, Fig. 9–10",
+    "tags": ["Gruber 2026", "电路实现", "Day 2"]
+  },
+  {
+    "id": "term-class-d",
+    "en": "Class-D Audio Amplifier",
+    "de": "Klasse-D-Audioverstärker (Schaltverstärker)",
+    "zh": "D 类开关音频功率放大器",
+    "explanationZh": "通过高频 PWM 或 ΔΣ 调制驱动半桥/全桥功率管并经 LC 滤波器还原音频信号的经典高效率功放架构。线性度与大功率效率极高，但强依赖外置大电感，不适合无电感纯容性 MEMS 驱动。",
+    "explanationDe": "Hoch effizienter Schaltverstärker mit PWM- oder ΔΣ-Modulation und nachgeschaltetem LC-Filter; Referenz in AP1/AP8 mit exzellenter Linearität, jedoch stark abhängig von voluminösen externen Induktivitäten.",
+    "source": "Aufgabenstellung, AP1 & AP8",
+    "tags": ["Class-D", "对比基准", "AP1", "AP8", "Day 3"]
+  },
+  {
+    "id": "term-dbfs",
+    "en": "dBFS (Decibels Relative to Full Scale)",
+    "de": "Dezibel relativ zum Vollaussteuerungspegel (dBFS)",
+    "zh": "相对于满量程的分贝值",
+    "explanationZh": "音频信号幅度对数标度：0 dBFS 代表放大器最大不失真满摆幅输出，-20 dBFS 代表满幅的 1/10（日常听音典型电平）。任务书特别要求在 -20 dBFS 下对比各架构效率与 THD+N。",
+    "explanationDe": "Logarithmischer Pegelbezug zur maximalen Aussteuerung (0 dBFS = Vollaussteuerung, −20 dBFS = 1/10 der Maximalamplitude); zentraler Vergleichspunkt für Kleinsignal-Effizienz und THD+N in AP8.",
+    "source": "Aufgabenstellung, Ziele & AP8",
+    "tags": ["音频放大器", "指标", "AP8", "Day 3"]
+  },
+  {
+    "id": "term-dynamic-range",
+    "en": "Dynamic Range (DR)",
+    "de": "Dynamikbereich (Dynamikumfang, DR)",
+    "zh": "动态范围",
+    "explanationZh": "音频放大器最大不失真输出信号与本底噪声（通常在 -60 dBFS 小信号下测得）之间的分贝差值，衡量系统同时还原极响与极轻细节的能力。",
+    "explanationDe": "Verhältnis zwischen maximal unverzerrter Ausgangsamplitude und dem Eigenrauschen im Audioband (typisch gemessen bei −60 dBFS); wesentliche Qualitätskennzahl im Vergleich mit SP-CP und Class-D.",
+    "source": "Aufgabenstellung, Ziele",
+    "tags": ["音频放大器", "指标", "AP8", "Day 3"]
+  },
+  {
+    "id": "term-osr",
+    "en": "OSR (Oversampling Ratio)",
+    "de": "Überabtastungsverhältnis (Oversampling Ratio, OSR)",
+    "zh": "过采样率",
+    "explanationZh": "调制/开关载波频率与信号奈奎斯特带宽（2·f_BW）之比。提高 OSR 可把量化或开关噪声推向带外，按 10·log10(OSR) 提升音频带内信噪比 SNR。",
+    "explanationDe": "Verhältnis von Schalt-/Trägerfrequenz zur doppelten Signalbandbreite; eine Erhöhung der OSR verbessert das In-Band-SNR gemäß 10·log10(OSR) durch Verteilung des Rauschens über eine größere Bandbreite.",
+    "source": "Gruber CICC 2026, Sec. I",
+    "tags": ["音频放大器", "指标", "Gruber 2026", "Day 2"]
+  },
+  {
+    "id": "term-direction-bit",
+    "en": "Direction Bit (Source / Sink Flag)",
+    "de": "Richtungsbit (Vorwärts-/Rückwärts-Steuersignal)",
+    "zh": "方向控制位",
+    "explanationZh": "AP5 闭环控制器输出的一位数字逻辑信号（DIR），用于实时决定 18 相环形时钟发生器正向步进（Source 供电）还是反向步进（Sink 能量回收），与 VCO 频率 fsw 配合实现四象限电流调控。",
+    "explanationDe": "Binäres Steuersignal des geschlossenen Regelkreises in AP5, das die Umlaufrichtung des 18-Phasen-Taktgenerators zwischen Quellenbetrieb (Vorwärtsfolge) und Senkenbetrieb (Rückwärtsfolge) umschaltet.",
+    "source": "Aufgabenstellung, AP5",
+    "tags": ["控制", "AP4", "AP5", "Day 3"]
+  },
+  {
+    "id": "term-chattering-deadband",
+    "en": "Limit-Cycle Chattering & Hysteretic Deadband",
+    "de": "Grenzzyklus-Rattern (Chattering) & Hysterese-Totzone",
+    "zh": "极限环抖振与滞回死区",
+    "explanationZh": "Day 4 仿真揭示的关键闭环现象：无死区的 PI 闭环在零斜率或小信号处反复触发 Source↔Sink 往复切换，令 -20 dBFS 的 PRF 从 0.44 骤降至 0.08；加入恰当死区可消除抖振并保住理论 PRF。",
+    "explanationDe": "Hochfrequentes Hin- und Herschalten zwischen Quellen- und Senkenbetrieb nahe dem Sollwert bei fehlender Totzone, was den Kleinsignal-PRF stark mindert; eine Hysterese-Totzone unterdrückt diese Verlustzyklen.",
+    "source": "Day 4 Python Simulation (AP2/AP5)",
+    "tags": ["控制", "AP2", "AP5", "Day 4"]
+  },
+  {
+    "id": "term-packet-granularity",
+    "en": "Charge Packet Granularity (ΔV_pkt)",
+    "de": "Ladungspaket-Granularität (Einzelschritt-Spannungshub)",
+    "zh": "单拍电荷包粒度",
+    "explanationZh": "9 核 18 相 CSCR 每经过 1 个 NOC 时钟拍向负载电容 CL 注入/抽取的离散电压步长 ΔV_pkt ≈ q_out/(18·CL)。它直接决定闭环最小稳态纹波与 -20 dBFS 小信号下的失真下限。",
+    "explanationDe": "Diskreter Spannungssprung ΔV_pkt ≈ q_out/(18·CL) pro NOC-Taktphase an der Lastkapazität CL; bestimmt direkt den minimalen Ausgangsspannungsrippel sowie das Kleinsignal-THD+N-Limit.",
+    "source": "Day 3 & Day 4 Derivation (AP2/AP3)",
+    "tags": ["CSCR", "建模", "AP2", "AP3", "Day 4"]
+  },
+  {
+    "id": "term-recovery-threshold",
+    "en": "Net Energy Recovery Threshold (VCR > 1/6)",
+    "de": "Netto-Energierückgewinnungsschwelle (VCR > 1/6)",
+    "zh": "净能量回收电压阈值",
+    "explanationZh": "Day 4 精确矩阵推导发现的 M=N=4 反向运行物理边界：由 q_in,sink = 0.20·Vin - 1.20·Vout < 0 推得仅当 VCR > 1/6（约 16.7%）时才净向电源回馈能量，低于该电压时本征损耗超过回收能量。",
+    "explanationDe": "Aus der exakten Rückwärtsmatrix für M=N=4 abgeleitete Grenze (VCR > 1/6 ≈ 16,7 %): Erst oberhalb dieser Ausgangsspannung übersteigt die rückgespeiste Ladung die intrinsischen Umladeverluste (q_in,sink < 0).",
+    "source": "Day 4 Python Exact Phase Solver (AP4)",
+    "tags": ["CSCR", "AP4", "双向运行", "Day 4"]
+  },
+  {
+    "id": "term-gyrator-time-reversal",
+    "en": "Gyrator Time-Reversal Symmetry (Y → −Y)",
+    "de": "Zeitumkehrsymmetrie des Gyrators (Y → −Y)",
+    "zh": "回转器时间反演对称性",
+    "explanationZh": "Day 4 严格证明的 CSCR 双向定理：倒转 18 相时钟序列后，等效网络中的三个无源损耗电阻 RA, RB, RC 保持严格不变，仅无损回转跨导精确反号（Y → −Y）。",
+    "explanationDe": "Exakt nachgewiesene Netzwerkeigenschaft des CSCR-Wandlers: Die Umkehr der Taktphasenfolge lässt das Verlustwiderstandsnetzwerk (RA, RB, RC) exakt unverändert und invertiert ausschließlich die Gyrator-Transkonduktanz (Y → −Y).",
+    "source": "Day 4 Python Exact Phase Solver (AP2/AP4)",
+    "tags": ["CSCR", "建模", "AP4", "Day 4"]
+  },
+  {
+    "id": "term-microspeaker-model",
+    "en": "Moving-Coil Microspeaker Equivalent Circuit",
+    "de": "Ersatzschaltbild eines dynamischen Mikrolautsprechers",
+    "zh": "动圈式微型扬声器等效模型",
+    "explanationZh": "由音圈直流电阻 Re（8–64 Ω）、音圈电感 Le 与并联机械谐振支路（Rm || Lm || Cm）串联构成的阻性主导有功负载，与纯容性 Piezo-MEMS 形成 AP3/AP8 的两类互补测试负载。",
+    "explanationDe": "Elektrisches Ersatzschaltbild eines elektrodynamischen Mikrolautsprechers aus Schwingspulenwiderstand Re, Induktivität Le und mechanischem Parallelresonanzkreis (Rm || Lm || Cm); überwiegend ohmsche Wirkleistungslast.",
+    "source": "Aufgabenstellung, AP3; Day 3 Design Note",
+    "tags": ["负载模型", "AP3", "音频放大器", "Day 3"]
   }
 ]

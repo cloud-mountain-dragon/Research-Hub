@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Cloud,
   Lock,
+  Activity,
 } from 'lucide-react';
 import type { ActiveTab, FormulaCard, GlossaryEntry, NoteDocument } from './types';
 import { api, ReadOnlyModeError } from './utils/api';
@@ -21,6 +22,7 @@ import { NotesModule } from './components/NotesModule';
 import { GlossaryModule } from './components/GlossaryModule';
 import { FormulasModule } from './components/FormulasModule';
 import { PhaseWorkbenchModule } from './components/PhaseWorkbenchModule';
+import { AudioSimModule } from './components/AudioSimModule';
 import { SyncSettingsModal } from './components/SyncSettingsModal';
 
 const NAV_ITEMS: Array<{
@@ -33,6 +35,7 @@ const NAV_ITEMS: Array<{
   { id: 'glossary', label: '三语专业术语库', sublabel: 'EN / DE / ZH 双语解释', icon: Languages },
   { id: 'formulas', label: '核心公式与计算器', sublabel: 'Eq. (1)–(15) · 回转器交互', icon: Sigma },
   { id: 'phases', label: 'M=N=4 相序工作台', sublabel: '9 Core · 18 Phase · 源/汇切换', icon: Cpu },
+  { id: 'audioSim', label: 'AP2 音频仿真实验台', sublabel: 'THD+N · PRF · SP-CP 对比', icon: Activity },
 ];
 
 export default function App() {
@@ -484,6 +487,7 @@ export default function App() {
                 <FormulasModule formulas={formulas} onSaveFormulas={handleSaveFormulas} />
               )}
               {activeTab === 'phases' && <PhaseWorkbenchModule />}
+              {activeTab === 'audioSim' && <AudioSimModule />}
             </>
           )}
         </main>

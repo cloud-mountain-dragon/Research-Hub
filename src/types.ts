@@ -43,7 +43,7 @@ export interface FormulaCard {
   symbols: FormulaSymbol[];
 }
 
-export type ActiveTab = 'notes' | 'glossary' | 'formulas' | 'phases';
+export type ActiveTab = 'notes' | 'glossary' | 'formulas' | 'phases' | 'audioSim';
 
 export const AP_DESCRIPTIONS: Record<APCode, string> = {
   AP1: '文献调研与边界界定 (Literaturrecherche)',

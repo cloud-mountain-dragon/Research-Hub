@@ -113,9 +113,9 @@ $$
 
 ---
 
-## 5. 反向相序（Sink / 能量回收模式）推导与仿真预案
+## 5. 反向相序（Sink / 能量回收模式）推导与 Day 4 Python 核验结果
 
-> **[推导/待人工核验]** Butzen & Steyaert (2019) 原文未给出反向运行（Sink / Energierückgewinnung）的显式方程或实测数据。以下反向相序逻辑及双向回转器猜想基于时间反演对称性推导，须在 **Day 4 Python 逐相电荷守恒仿真** 与 **AP4 Cadence 仿真** 中逐拍核验。
+> **✅ [Day 4 Python 数值核验已通过 — 仍待 AP4 Cadence 晶体管级复核]** Day 1 提出的时钟时间反演反向相序逻辑，已于 Day 4 通过 `simulations/cscr_m4_exact_phase_model.py`（18 相线性电荷守恒矩阵 + 9 核显式逐拍时域仿真）以 **$4.44 \times 10^{-16}$ 机器精度**验证，并导出严格解析解（详见笔记 `09-day4-python-phase-verification-and-audio-sim.md`）。
 
 ### 5.1 反向相序构造（时钟时间反演）
 将 18 相非交叠环形时钟计数器的移位方向反转（全局步进 $t \mapsto (18 - t) \bmod 18$），使每个子核心严格按逆序 $p: 0 \to 17 \to 16 \to \dots \to 1 \to 0$ 遍历：
@@ -124,7 +124,13 @@ $$
 3. **`D2` $\to T_4 \to T_3 \to T_2 \to T_1$**（底板接 $V_{\text{out}}$）：顶板由 $V_{\text{in}}$ 逐步软降压至接近 $V_{\text{out}}$，**从 $V_{\text{out}}$ 抽取负载电荷**并供给 $T$ 软充电轨；
 4. **$B_4 \to B_3 \to B_2 \to B_1 \to$ `D1`**（顶板接 $V_{\text{out}}$）：底板由 $V_{\text{out}}$ 逐步软降压至 $V_{ss}$，继续**从 $V_{\text{out}}$ 抽取负载电荷**并供给 $B$ 软充电轨。
 
-### 5.2 有限 $M=N=4$ 反向电荷方程预期（Day 4 待验证项）
-- **[推导/待人工核验]** 在 $M, N \to \infty$ 的无损极限下，反相运行仅使理想回转器跨导反号（$Y \to -Y$），即 $I_{\text{out}} = -Y V_{\text{in}}$（从负载抽流）、$I_{\text{in}} = -Y V_{\text{out}}$（向电源回灌）；
-- **[推导/待人工核验]** 但在有限 $M=N=4$ 条件下，由于无源电荷共享损耗始终为正（$P_{\text{loss}} > 0$），且时间反演后硬切换跳变发生在每个斜坡的**另一端**（如 `D1` 切向 $T_1$ 与 $B_1$ 切向 $V_{\text{in}}$），等效网络中损耗电阻项的系数可能与正向 Eq. (3)–(4) 存在轻微偏移（$q_{\text{out,sink}}$ 与 $q_{\text{in,sink}}$ 不可简单直接对 Eq. (3)–(4) 整体取负号！）。
-- **Day 4 验证目标**：在 Python 中直接建立 9 核 18 拍线性电荷守恒矩阵 $A \mathbf{v} = \mathbf{b}$ 求解稳态节点电位，同时导出正向与反向的精确解析系数，并与本工作台的“M=N=4 相序工作台”逐拍比对。
+### 5.2 已核验的 $M=N=4$ 反向电荷精确方程（等效回转器仅 $Y \to -Y$）
+$$
+\frac{q_{\text{out,sink}}}{C_{\text{tot}}} = -\frac{18}{25} V_{\text{in}} - \frac{12}{25} V_{\text{out}} = -0.72 V_{\text{in}} - 0.48 V_{\text{out}}
+$$
+
+$$
+\frac{q_{\text{in,sink}}}{C_{\text{tot}}} = \frac{1}{5} V_{\text{in}} - \frac{6}{5} V_{\text{out}} = 0.20 V_{\text{in}} - 1.20 V_{\text{out}}
+$$
+
+- **关键结论**：正如 Day 1 所预判，反向方程**并非**正向 Eq. (3)–(4) 简单取负，而是等效回转器中 **$R_A, R_B, R_C$ 严格不变、仅跨导 $Y \to -Y$**；且存在净能量回收阈值 **$\text{VCR} > 1/6 \approx 16.7\%$**（$\text{VCR}=0.7$ 时峰值回收效率达 **$86.58\%$**），Outphasing 4 轨合并在反向模式下同样严格等价。

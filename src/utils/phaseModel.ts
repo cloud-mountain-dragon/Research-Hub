@@ -319,10 +319,10 @@ export const NUM_PHASES = 18;
  *   localIndex = (stepIndex - 2 * coreIndex) mod 18
  *   Every core advances 0 -> 1 -> 2 -> ... -> 17 -> 0.
  *
- * In Sink mode (reverse, [推导/待人工核验]):
+ * In Sink mode (reverse — verified to 4.44e-16 in simulations/cscr_m4_exact_phase_model.py):
  *   Clock time runs backwards: stepIndex t maps to canonical phase (-t) mod 18,
  *   so each core traverses 0 -> 17 -> 16 -> ... -> 1 -> 0 while maintaining exact
- *   inter-core pairing symmetry on every intermediate node!
+ *   inter-core pairing symmetry on every intermediate node (Y -> -Y; R_A, R_B, R_C invariant).
  */
 export function getCoreStateAtStep(
   coreIndex: number,

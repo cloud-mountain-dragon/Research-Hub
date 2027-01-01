@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "snapshot": "node scripts/generate-snapshot.mjs",
-    "build": "node scripts/generate-snapshot.mjs && tsc && vite build",
-    "preview": "vite preview",
-    "check:katex": "node scripts/check-katex.mjs"
+    "check:katex": "node scripts/check-katex.mjs",
+    "check:data": "node scripts/check-data-consistency.mjs",
+    "check:all": "npm run check:katex && npm run check:data",
+    "build": "node scripts/check-katex.mjs && node scripts/check-data-consistency.mjs && node scripts/generate-snapshot.mjs && tsc && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "katex": "^0.16.11",

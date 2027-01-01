@@ -29,18 +29,19 @@ export interface WaveformSample {
 export interface AudioSimOutput {
   vppActual: number;
   vppTarget: number;
-  thdPct: number;
-  thdnPct: number;
+  thdPct: number;           // Pure harmonics inside 20 kHz audio band
+  thdnAudio20kPct: number;  // Strict 20 kHz audio-band THD+N (matches Python & AES17)
+  thdnWidePct: number;      // Wideband Nyquist THD+N (includes switching ripple)
   hd2Dbc: number;
   hd3Dbc: number;
   prf: number;
   prfIdealEnvelope: number;
   pInUw: number;
   pHardUw: number;
-  rippleMvPp: number;
+  trackingErrorRippleMvPp: number;
   packetStepMv: number;
-  spcp33ThdnPct: number;
-  spcp249ThdnPct: number;
+  spcp33ThdnPct: number;    // 20 kHz audio-band quantized THD+N
+  spcp249ThdnPct: number;   // 20 kHz audio-band quantized THD+N
   harmonics: HarmonicBar[];
   samples: WaveformSample[];
 }
@@ -53,17 +54,20 @@ function m4Charge(mode: 'source' | 'sink', vin: number, vout: number, cTot: numb
 }
 
 /**
- * Exact coherent DFT over an integer number of audio cycles for harmonics 1..maxOrder.
+ * Exact coherent DFT over integer audio cycles with strict 20 kHz audio-band THD+N
+ * (matching audio_ap2_behavioral_sim.py and AES17 methodology) plus wideband Nyquist THD+N.
  */
-function computeHarmonicsDft(
+function computeAudioBandDft(
   arr: Float64Array,
   nCycles: number,
   fSigKhz: number,
-  maxOrder = 10
+  bwKhz = 20.0,
+  maxHarmonicBars = 10
 ): {
   vFund: number;
   thdPct: number;
-  thdnPct: number;
+  thdnAudio20kPct: number;
+  thdnWidePct: number;
   hd2Dbc: number;
   hd3Dbc: number;
   bars: HarmonicBar[];
@@ -80,9 +84,13 @@ function computeHarmonicsDft(
   }
   totalAcPower /= N; // mean square = 0.5 * sum(A_k^2)
 
-  const amps: number[] = [];
-  for (let h = 1; h <= maxOrder; h++) {
-    const k = h * nCycles;
+  // Compute exact coherent bin amplitudes for every bin up to max(bwKhz, maxHarmonicBars * fSigKhz)
+  const maxAudioBin = Math.min(Math.floor((bwKhz / fSigKhz) * nCycles), Math.floor(N / 2) - 1);
+  const maxBarBin = Math.min(maxHarmonicBars * nCycles, Math.floor(N / 2) - 1);
+  const maxBinToCompute = Math.max(maxAudioBin, maxBarBin, nCycles);
+
+  const binAmp = new Float64Array(maxBinToCompute + 1);
+  for (let k = 1; k <= maxBinToCompute; k++) {
     let re = 0;
     let im = 0;
     const step = (2 * Math.PI * k) / N;
@@ -92,36 +100,58 @@ function computeHarmonicsDft(
       re += v * Math.cos(ang);
       im -= v * Math.sin(ang);
     }
-    amps.push((2 / N) * Math.hypot(re, im));
+    binAmp[k] = (2 / N) * Math.hypot(re, im);
   }
 
-  const vFund = Math.max(amps[0], 1e-9);
+  const fundBin = nCycles;
+  const vFund = Math.max(binAmp[fundBin] ?? 0, 1e-9);
+
+  // Pure harmonic distortion inside audio band (2..10 harmonics <= bwKhz)
   let harmSq = 0;
-  for (let i = 1; i < amps.length; i++) harmSq += amps[i] * amps[i];
-
-  const fundPower = 0.5 * vFund * vFund;
-  const distNoisePower = Math.max(0, totalAcPower - fundPower);
-  const thdPct = (Math.sqrt(harmSq) / vFund) * 100;
-  const thdnPct = (Math.sqrt(2 * distNoisePower) / vFund) * 100;
-
+  const bars: HarmonicBar[] = [];
   const toDbc = (a: number) => Math.max(-100, 20 * Math.log10(Math.max(a, 1e-9) / vFund));
-  const bars: HarmonicBar[] = amps.map((a, idx) => ({
-    order: idx + 1,
-    freqKhz: (idx + 1) * fSigKhz,
-    magDbc: toDbc(a),
-  }));
+
+  for (let h = 1; h <= maxHarmonicBars; h++) {
+    const b = h * nCycles;
+    const a = b <= maxBinToCompute ? binAmp[b] : 0;
+    bars.push({
+      order: h,
+      freqKhz: h * fSigKhz,
+      magDbc: toDbc(a),
+    });
+    if (h >= 2 && h * fSigKhz <= bwKhz) {
+      harmSq += a * a;
+    }
+  }
+
+  // Strict 20 kHz audio-band THD+N: sum of ALL non-DC, non-fundamental bins inside (0.5*fSig, bwKhz]
+  let inBandDistNoiseSq = 0;
+  for (let k = 1; k <= maxAudioBin; k++) {
+    if (k === fundBin) continue;
+    inBandDistNoiseSq += binAmp[k] * binAmp[k];
+  }
+
+  // Wideband Nyquist THD+N
+  const fundPower = 0.5 * vFund * vFund;
+  const wideDistNoisePower = Math.max(0, totalAcPower - fundPower);
 
   return {
     vFund,
-    thdPct,
-    thdnPct,
-    hd2Dbc: toDbc(amps[1] ?? 1e-9),
-    hd3Dbc: toDbc(amps[2] ?? 1e-9),
+    thdPct: (Math.sqrt(harmSq) / vFund) * 100,
+    thdnAudio20kPct: (Math.sqrt(inBandDistNoiseSq) / vFund) * 100,
+    thdnWidePct: (Math.sqrt(2 * wideDistNoisePower) / vFund) * 100,
+    hd2Dbc: toDbc(binAmp[2 * nCycles] ?? 1e-9),
+    hd3Dbc: toDbc(binAmp[3 * nCycles] ?? 1e-9),
     bars,
   };
 }
 
-function spcpQuantizedThdn(nLevels: number, ampV: number, vppFs: number): number {
+function spcpQuantizedAudio20kThdn(
+  nLevels: number,
+  ampV: number,
+  vppFs: number,
+  fSigKhz: number
+): number {
   const N = 512;
   const stepV = vppFs / (nLevels - 1);
   const q = new Float64Array(N);
@@ -129,7 +159,7 @@ function spcpQuantizedThdn(nLevels: number, ampV: number, vppFs: number): number
     const v = ampV * Math.sin((2 * Math.PI * i) / N);
     q[i] = Math.round(v / stepV) * stepV;
   }
-  return computeHarmonicsDft(q, 1, 1, 10).thdnPct;
+  return computeAudioBandDft(q, 1, fSigKhz, 20.0, 10).thdnAudio20kPct;
 }
 
 export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
@@ -142,14 +172,15 @@ export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
   const cLoad = cfg.cLoadNf * 1e-9;
   const cTot = cfg.cTotNf * 1e-9;
 
-  // Coherent grid: 2048 steps per audio cycle across 3 cycles (measure last 1 cycle)
+  // Coherent grid: 2048 steps per audio cycle across 4 cycles (measure last 2 steady-state cycles)
   const stepsPerCycle = 2048;
-  const totalCycles = 3;
+  const totalCycles = 4;
+  const measCycles = 2;
   const totalSteps = stepsPerCycle * totalCycles;
   const dt = 1 / (fSig * stepsPerCycle);
 
   const qNomMid = 0.96 * vin * cTot;
-  const fSwMax = Math.max(250e3, (Math.PI * fSig * cLoad * vppFs) / (0.65 * vin * cTot));
+  const fSwMax = Math.max(150e3, (Math.PI * fSig * cLoad * vppFs) / (0.65 * vin * cTot));
   const kP = 2.8e6 * (fSig / 1000);
   const kI = 4.0e8 * (fSig / 1000);
   const deadbandV = cfg.control === 'closed_loop_deadband' ? cfg.deadbandMv * 1e-3 : 0;
@@ -158,10 +189,11 @@ export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
   let phaseAcc = 0;
   let vErrInt = 0;
 
-  const startMeas = stepsPerCycle * (totalCycles - 1);
-  const vOutMeas = new Float64Array(stepsPerCycle);
-  const vRefMeas = new Float64Array(stepsPerCycle);
-  const dirMeas = new Int8Array(stepsPerCycle);
+  const startMeas = stepsPerCycle * (totalCycles - measCycles);
+  const measLen = stepsPerCycle * measCycles;
+  const vOutMeas = new Float64Array(measLen);
+  const vRefMeas = new Float64Array(measLen);
+  const dirMeas = new Int8Array(measLen);
   let eInMeas = 0;
 
   for (let n = 0; n < totalSteps; n++) {
@@ -219,7 +251,7 @@ export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
   let vMax = -Infinity;
   let errMin = Infinity;
   let errMax = -Infinity;
-  for (let i = 0; i < stepsPerCycle; i++) {
+  for (let i = 0; i < measLen; i++) {
     const v = vOutMeas[i];
     if (v < vMin) vMin = v;
     if (v > vMax) vMax = v;
@@ -229,21 +261,22 @@ export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
   }
 
   const vppActual = vMax - vMin;
-  const durMeas = stepsPerCycle * dt;
+  const durMeas = measLen * dt;
   const pIn = eInMeas / durMeas;
   const pHard = fSig * cLoad * vppActual * vppActual;
   const prf = pIn > 1e-12 ? pHard / pIn : 0;
   const prfIdealEnvelope = 6 * (vppActual / vin);
 
-  const dft = computeHarmonicsDft(vOutMeas, 1, cfg.fSigKhz, 10);
+  const dft = computeAudioBandDft(vOutMeas, measCycles, cfg.fSigKhz, 20.0, 10);
   const spcpLevels = cfg.spcpOverlay === '33' ? 33 : 249;
   const spcpStep = vppFs / (spcpLevels - 1);
 
-  // Downsample to 256 points for crisp SVG rendering
+  // Downsample last 1 cycle to 256 points for crisp SVG rendering
   const plotPts = 256;
+  const lastCycleOffset = stepsPerCycle * (measCycles - 1);
   const samples: WaveformSample[] = [];
   for (let p = 0; p < plotPts; p++) {
-    const idx = Math.floor((p / plotPts) * stepsPerCycle);
+    const idx = lastCycleOffset + Math.floor((p / plotPts) * stepsPerCycle);
     const vRel = vRefMeas[idx] - vBias;
     const vSpcp = vBias + Math.round(vRel / spcpStep) * spcpStep;
     samples.push({
@@ -259,17 +292,18 @@ export function runAudioBehavioralSim(cfg: AudioSimConfig): AudioSimOutput {
     vppActual,
     vppTarget: 2 * amp,
     thdPct: dft.thdPct,
-    thdnPct: dft.thdnPct,
+    thdnAudio20kPct: dft.thdnAudio20kPct,
+    thdnWidePct: dft.thdnWidePct,
     hd2Dbc: dft.hd2Dbc,
     hd3Dbc: dft.hd3Dbc,
     prf,
     prfIdealEnvelope,
     pInUw: pIn * 1e6,
     pHardUw: pHard * 1e6,
-    rippleMvPp: (errMax - errMin) * 1e3,
+    trackingErrorRippleMvPp: (errMax - errMin) * 1e3,
     packetStepMv: ((0.96 * vin * cTot) / (18 * cLoad)) * 1e3,
-    spcp33ThdnPct: spcpQuantizedThdn(33, amp, vppFs),
-    spcp249ThdnPct: spcpQuantizedThdn(249, amp, vppFs),
+    spcp33ThdnPct: spcpQuantizedAudio20kThdn(33, amp, vppFs, cfg.fSigKhz),
+    spcp249ThdnPct: spcpQuantizedAudio20kThdn(249, amp, vppFs, cfg.fSigKhz),
     harmonics: dft.bars,
     samples,
   };

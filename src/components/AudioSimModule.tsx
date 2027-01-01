@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Sliders, Radio, Zap, BarChart3, CheckCircle2 } from 'lucide-react';
+import { Activity, Sliders, Radio, Zap, BarChart3, CheckCircle2, Database } from 'lucide-react';
+import rawAudioSimResults from '../../simulations/audio_sim_results.json';
 import {
   runAudioBehavioralSim,
   type AudioSimConfig,
@@ -7,13 +8,82 @@ import {
   type SpcpOverlay,
 } from '../utils/audioSimEngine';
 
-const PYTHON_BENCHMARK_ROWS = [
-  { label: 'CSCR M=N=4 开环 (Open-Loop)', t0: '1.466%', p0: '3.41', t6: '1.035%', p6: '2.00', t20: '2.348%', p20: '0.44' },
-  { label: 'CSCR M=N=4 闭环 (普通 PI+VCO)', t0: '0.132%', p0: '3.09', t6: '0.398%', p6: '1.47', t20: '0.849%', p20: '0.08 (抖振)' },
-  { label: 'CSCR M=N=4 闭环 + 死区 (±6 mV)', t0: '0.141%', p0: '3.42', t6: '0.392%', p6: '1.97', t20: '3.340%', p20: '0.44' },
-  { label: 'SP-CP 基准 (33 电平，纯 SP-CP)', t0: '1.124%', p0: '≤ 32*', t6: '1.940%', p6: '≤ 16*', t20: '25.512%', p20: '≤ 3*' },
-  { label: 'SP-CP 基准 (249 电平，Gruber 2026)', t0: '0.068%', p0: '≤ 248*', t6: '0.381%', p6: '≤ 124*', t20: '1.443%', p20: '≤ 25*' },
-];
+type BenchmarkMetricMode = 'thdn_20k' | 'thd_20k' | 'thdn_200k';
+
+interface BenchmarkRow {
+  label: string;
+  m0: string;
+  p0: string;
+  m6: string;
+  p6: string;
+  m20: string;
+  p20: string;
+}
+
+function buildRowsFromJson(metricMode: BenchmarkMetricMode): BenchmarkRow[] {
+  const pickCscr = (
+    arr: typeof rawAudioSimResults.cscr_open_loop,
+    dbfs: number
+  ): { metric: string; prf: string } => {
+    const entry = arr.find((e) => e.amp_dbfs === dbfs);
+    if (!entry) return { metric: '—', prf: '—' };
+    const val =
+      metricMode === 'thdn_20k'
+        ? entry.thdn_audio_20k_pct
+        : metricMode === 'thd_20k'
+        ? entry.thd_audio_20k_pct
+        : entry.thdn_wide_200k_pct;
+    const prfLabel =
+      entry.control_mode === 'closed_loop' && dbfs === -20
+        ? `${entry.prf_intrinsic.toFixed(2)} (抖振)`
+        : entry.prf_intrinsic.toFixed(2);
+    return { metric: `${val.toFixed(3)}%`, prf: prfLabel };
+  };
+
+  const pickSpcp = (arch: string, dbfs: number): { metric: string; prf: string } => {
+    const entry = rawAudioSimResults.spcp_reference.find(
+      (e) => e.architecture === arch && e.amp_dbfs === dbfs
+    );
+    if (!entry) return { metric: '—', prf: '—' };
+    const val =
+      metricMode === 'thd_20k'
+        ? entry.quant_thd_20k_pct
+        : entry.quant_thdn_20k_pct;
+    const suffix = metricMode === 'thdn_200k' ? ' (20k)' : '';
+    return {
+      metric: `${val.toFixed(3)}%${suffix}`,
+      prf: `≤ ${entry.ideal_prf_upper_bound}*`,
+    };
+  };
+
+  const ol0 = pickCscr(rawAudioSimResults.cscr_open_loop, 0);
+  const ol6 = pickCscr(rawAudioSimResults.cscr_open_loop, -6);
+  const ol20 = pickCscr(rawAudioSimResults.cscr_open_loop, -20);
+
+  const cl0 = pickCscr(rawAudioSimResults.cscr_closed_loop, 0);
+  const cl6 = pickCscr(rawAudioSimResults.cscr_closed_loop, -6);
+  const cl20 = pickCscr(rawAudioSimResults.cscr_closed_loop, -20);
+
+  const db0 = pickCscr(rawAudioSimResults.cscr_closed_loop_deadband, 0);
+  const db6 = pickCscr(rawAudioSimResults.cscr_closed_loop_deadband, -6);
+  const db20 = pickCscr(rawAudioSimResults.cscr_closed_loop_deadband, -20);
+
+  const sp33_0 = pickSpcp('SP-CP (33 levels)', 0);
+  const sp33_6 = pickSpcp('SP-CP (33 levels)', -6);
+  const sp33_20 = pickSpcp('SP-CP (33 levels)', -20);
+
+  const sp249_0 = pickSpcp('SP-CP (249 levels)', 0);
+  const sp249_6 = pickSpcp('SP-CP (249 levels)', -6);
+  const sp249_20 = pickSpcp('SP-CP (249 levels)', -20);
+
+  return [
+    { label: 'CSCR M=N=4 开环 (Open-Loop)', m0: ol0.metric, p0: ol0.prf, m6: ol6.metric, p6: ol6.prf, m20: ol20.metric, p20: ol20.prf },
+    { label: 'CSCR M=N=4 闭环 (普通 PI+VCO)', m0: cl0.metric, p0: cl0.prf, m6: cl6.metric, p6: cl6.prf, m20: cl20.metric, p20: cl20.prf },
+    { label: 'CSCR M=N=4 闭环 + 死区 (±6 mV)', m0: db0.metric, p0: db0.prf, m6: db6.metric, p6: db6.prf, m20: db20.metric, p20: db20.prf },
+    { label: 'SP-CP 基准 (33 电平，纯 SP-CP)', m0: sp33_0.metric, p0: sp33_0.prf, m6: sp33_6.metric, p6: sp33_6.prf, m20: sp33_20.metric, p20: sp33_20.prf },
+    { label: 'SP-CP 基准 (249 电平，Gruber 2026)', m0: sp249_0.metric, p0: sp249_0.prf, m6: sp249_6.metric, p6: sp249_6.prf, m20: sp249_20.metric, p20: sp249_20.prf },
+  ];
+}
 
 export const AudioSimModule: React.FC = () => {
   const [cfg, setCfg] = useState<AudioSimConfig>({
@@ -26,8 +96,17 @@ export const AudioSimModule: React.FC = () => {
     vin: 2.0,
     spcpOverlay: '33',
   });
+  const [benchmarkMetric, setBenchmarkMetric] = useState<BenchmarkMetricMode>('thdn_20k');
 
   const sim = useMemo(() => runAudioBehavioralSim(cfg), [cfg]);
+  const benchmarkRows = useMemo(() => buildRowsFromJson(benchmarkMetric), [benchmarkMetric]);
+
+  const metricColHeader =
+    benchmarkMetric === 'thdn_20k'
+      ? 'THD+N (20k)'
+      : benchmarkMetric === 'thd_20k'
+      ? '纯 THD (20k)'
+      : '宽带 THD+N (200k)';
 
   // SVG Waveform coordinates
   const W = 520;
@@ -77,7 +156,7 @@ export const AudioSimModule: React.FC = () => {
               AP2 音频行为仿真实验台 (CSCR M=N=4 vs. SP-CP 实时对比)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              内置 Day 4 Python 核验通过的正/反向精确电荷方程（Source: 1.2Vin−0.48Vout；Sink: −0.72Vin−0.48Vout），纯浏览器实时计算波形、FFT 谐波失真与 Gruber 口径 PRF
+              内置 Day 4 Python 核验通过的正/反向精确电荷方程（Source: 1.2Vin−0.48Vout；Sink: −0.72Vin−0.48Vout），严格按 20 kHz 音频带宽计算 THD+N 与 Gruber 口径 PRF
             </p>
           </div>
 
@@ -254,12 +333,12 @@ export const AudioSimModule: React.FC = () => {
       {/* Live KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-500">CSCR 实时 THD+N (THD)</div>
+          <div className="text-[11px] text-slate-500">CSCR 实时 THD+N (20 kHz 音频带)</div>
           <div className="text-xl font-bold font-mono text-indigo-700 dark:text-indigo-300 mt-0.5">
-            {sim.thdnPct.toFixed(3)}%
+            {sim.thdnAudio20kPct.toFixed(3)}%
           </div>
           <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-            THD={sim.thdPct.toFixed(3)}% · HD2={sim.hd2Dbc.toFixed(1)}dB · HD3={sim.hd3Dbc.toFixed(1)}dB
+            纯THD={sim.thdPct.toFixed(3)}% · 全带宽={sim.thdnWidePct.toFixed(2)}%
           </div>
         </div>
 
@@ -277,9 +356,9 @@ export const AudioSimModule: React.FC = () => {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-500">输出纹波与电荷包粒度</div>
+          <div className="text-[11px] text-slate-500">跟踪误差与开关纹波 (峰峰值)</div>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 mt-0.5">
-            {sim.rippleMvPp.toFixed(1)} mVpp
+            {sim.trackingErrorRippleMvPp.toFixed(1)} mVpp
           </div>
           <div className="text-[10px] font-mono text-slate-500 mt-0.5">
             单拍步长 ΔVpkt = {sim.packetStepMv.toFixed(2)} mV (C_tot/C_L = {(cfg.cTotNf / cfg.cLoadNf).toFixed(2)})
@@ -287,13 +366,13 @@ export const AudioSimModule: React.FC = () => {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-500">同电平 SP-CP 量化失真对照</div>
+          <div className="text-[11px] text-slate-500">同带宽 SP-CP 量化 THD+N (20 kHz)</div>
           <div className="text-sm font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">
             33级: {sim.spcp33ThdnPct.toFixed(2)}% · 249级: {sim.spcp249ThdnPct.toFixed(3)}%
           </div>
           <div className="text-[10px] text-slate-500 mt-1">
-            {sim.thdnPct < sim.spcp249ThdnPct
-              ? '当前条件下 CSCR 失真优于 249 电平 SP-CP'
+            {sim.thdnAudio20kPct < sim.spcp249ThdnPct
+              ? '当前条件下 CSCR 20kHz 失真优于 249 电平 SP-CP'
               : '提示：尝试拖至 −20 dBFS 或减小 C_tot/C_L 观察优势'}
           </div>
         </div>
@@ -399,7 +478,7 @@ export const AudioSimModule: React.FC = () => {
               相干 DFT 谐波频谱 (1次–10次谐波, dBc)
             </h3>
             <span className="text-[10px] font-mono text-slate-400">
-              f1 = {cfg.fSigKhz.toFixed(1)} kHz
+              f1 = {cfg.fSigKhz.toFixed(1)} kHz · HD2={sim.hd2Dbc.toFixed(1)}dB
             </span>
           </div>
 
@@ -468,40 +547,66 @@ export const AudioSimModule: React.FC = () => {
         </div>
       </div>
 
-      {/* Python 3.12 Verified Benchmark Reference Table */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 overflow-x-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            Day 4 Python 3.12 高精度基准仿真结果（2 MHz 时域网格 · 20 kHz 音频带宽 · CL=10 nF, Ctot=1 nF, Vin=2 V, fsig=1 kHz）
-          </h3>
-          <span className="text-[11px] font-mono text-slate-400">
-            simulations/audio_ap2_behavioral_sim.py
-          </span>
+      {/* Python 3.12 Direct JSON-Bound Benchmark Table (Single Source of Truth) */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 overflow-x-auto space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              Day 4 Python 3.12 高精度基准仿真结果（直连原始 JSON · CL=10 nF, Ctot=1 nF, Vin=2 V, fsig=1 kHz）
+            </h3>
+            <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5 font-mono">
+              <Database className="w-3 h-3 text-indigo-500" />
+              Single Source of Truth: simulations/audio_sim_results.json（零手抄，支持切换口径核对）
+            </p>
+          </div>
+
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-[11px]">
+            {(
+              [
+                { id: 'thdn_20k', label: 'THD+N (20 kHz)' },
+                { id: 'thd_20k', label: '纯 THD (20 kHz)' },
+                { id: 'thdn_200k', label: '宽带 THD+N (200 kHz)' },
+              ] as Array<{ id: BenchmarkMetricMode; label: string }>
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() => setBenchmarkMetric(opt.id)}
+                className={`px-2.5 py-1 rounded-md font-semibold transition ${
+                  benchmarkMetric === opt.id
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
+
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500">
               <th className="px-3 py-2 text-left font-semibold">架构与控制方案</th>
-              <th className="px-3 py-2 text-center font-semibold">0 dBFS THD+N</th>
+              <th className="px-3 py-2 text-center font-semibold">0 dBFS {metricColHeader}</th>
               <th className="px-3 py-2 text-center font-semibold">0 dBFS PRF</th>
-              <th className="px-3 py-2 text-center font-semibold">−6 dBFS THD+N</th>
+              <th className="px-3 py-2 text-center font-semibold">−6 dBFS {metricColHeader}</th>
               <th className="px-3 py-2 text-center font-semibold">−6 dBFS PRF</th>
-              <th className="px-3 py-2 text-center font-semibold">−20 dBFS THD+N</th>
+              <th className="px-3 py-2 text-center font-semibold">−20 dBFS {metricColHeader}</th>
               <th className="px-3 py-2 text-center font-semibold">−20 dBFS PRF</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
-            {PYTHON_BENCHMARK_ROWS.map((r) => (
+            {benchmarkRows.map((r) => (
               <tr key={r.label} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                 <td className="px-3 py-2 font-sans font-medium text-slate-800 dark:text-slate-200">
                   {r.label}
                 </td>
-                <td className="px-3 py-2 text-center">{r.t0}</td>
+                <td className="px-3 py-2 text-center">{r.m0}</td>
                 <td className="px-3 py-2 text-center text-emerald-700 dark:text-emerald-400">{r.p0}</td>
-                <td className="px-3 py-2 text-center">{r.t6}</td>
+                <td className="px-3 py-2 text-center">{r.m6}</td>
                 <td className="px-3 py-2 text-center text-emerald-700 dark:text-emerald-400">{r.p6}</td>
-                <td className="px-3 py-2 text-center">{r.t20}</td>
+                <td className="px-3 py-2 text-center">{r.m20}</td>
                 <td className="px-3 py-2 text-center text-amber-700 dark:text-amber-400">{r.p20}</td>
               </tr>
             ))}

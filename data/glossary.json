@@ -64,8 +64,8 @@
     "en": "Hard-Charging",
     "de": "Hartes Laden (Hard-Charging)",
     "zh": "硬充电",
-    "explanationZh": "电容直接连接到电位差显著的恒压源或另一电容上完成一次性电荷转移，耗散能量 E = 0.5·C·(ΔV)^2，损耗与压差平方成正比。",
-    "explanationDe": "Direktes Verbinden eines Kondensators mit einer festen Spannungsquelle oder einem Kondensator abweichender Spannung, wobei zwingend eine Verlustenergie proportional zum Quadrat des Spannungssprungs (ΔV)^2 entsteht.",
+    "explanationZh": "电容直接连接到电位差显著的恒压源或另一电容上完成一次性电荷转移，单次充/放电跳变耗散能量 E = 0.5·C·(ΔV)^2，完整硬充并硬放回地的单周期总耗散为 C·(ΔV)^2，损耗与压差平方成正比。",
+    "explanationDe": "Direktes Verbinden eines Kondensators mit einer festen Spannungsquelle oder einem Kondensator abweichender Spannung; jeder Umladeschritt dissipiert 0,5·C·(ΔV)^2, ein vollständiger Lade-/Entladezyklus gegen Masse entsprechend C·(ΔV)^2.",
     "source": "Butzen 2017, Sec. II-D; Butzen 2019, Sec. I",
     "tags": ["Soft-Charging", "损耗"]
   },
@@ -184,9 +184,9 @@
     "en": "Power Reduction Factor (PRF)",
     "de": "Leistungsreduktionsfaktor (Power Reduction Factor, PRF)",
     "zh": "功耗降低因子",
-    "explanationZh": "评价容性负载（如 Piezo-MEMS 扬声器）驱动器能效的核心指标：定义为常规无能量回收线性/Class-AB 驱动器消耗的功率与采用能量回收驱动器实测功耗之比（PRF 越大越省电）。",
-    "explanationDe": "Zentrale Effizienzkennzahl für kapazitive Lasttreiber: Verhältnis der Leistungsaufnahme eines konventionellen Treibers ohne Energierückgewinnung (z. B. Class-AB) zur tatsächlichen Leistungsaufnahme des betrachteten Treibers.",
-    "source": "Aufgabenstellung, Ziele & AP2; Gruber 2026",
+    "explanationZh": "评价容性负载（如 Piezo-MEMS 扬声器）驱动器能效的核心指标（Gruber 2026 Eq. 1）：定义为直接硬充放电功耗 f_Out·C_L·V_OutPP^2 与驱动系统平均总输入功耗 P_In 之比（PRF > 1 代表比直接硬充更省电）。",
+    "explanationDe": "Zentrale Effizienzkennzahl für kapazitive Lasttreiber nach Gruber (2026, Gl. 1): Verhältnis der direkten Hard-Charging-Verlustleistung f_Out·C_L·V_OutPP^2 zur tatsächlichen mittleren Eingangsleistung P_In des Systems (PRF > 1 bedeutet Energieeinsparung).",
+    "source": "Gruber JSSC 2026, Eq. (1); Gruber CICC 2026; Aufgabenstellung",
     "tags": ["音频放大器", "指标", "AP2", "AP8"]
   },
   {
@@ -302,7 +302,7 @@
   {
     "id": "term-bipolar-spcp",
     "en": "Bipolar Single-Ended SP-CP",
-    "de": "Bipolare unsymmetrische Seriell-Parallel-Ladungspumpe",
+    "de": "Bipolare Single-Ended-Seriell-Parallel-Ladungspumpe (eintaktig)",
     "zh": "双极性单端串并联电荷泵",
     "explanationZh": "Gruber (JSSC 2026) 提出的改进型 SP-CP：每级仅增设一个下拉开关即可在单端输出正负双极性高压（-N_SP·Vin 至 (N_SP+1)·Vin），相比单极性 SP-CP 几乎翻倍 VCR 与 PRF 且省面积超 50%，并保持恒定均值电压 Vin/2。",
     "explanationDe": "Erweiterte SP-CP nach Gruber (JSSC 2026), die ohne Vollbrücke positive und negative Ausgangsspannungen erzeugt; verdoppelt nahezu VCR und PRF bei über 50 % Flächenersparnis und konstantem Mittelwert Vin/2.",
@@ -385,7 +385,7 @@
     "de": "Klasse-D-Audioverstärker (Schaltverstärker)",
     "zh": "D 类开关音频功率放大器",
     "explanationZh": "通过高频 PWM 或 ΔΣ 调制驱动半桥/全桥功率管并经 LC 滤波器还原音频信号的经典高效率功放架构。线性度与大功率效率极高，但强依赖外置大电感，不适合无电感纯容性 MEMS 驱动。",
-    "explanationDe": "Hoch effizienter Schaltverstärker mit PWM- oder ΔΣ-Modulation und nachgeschaltetem LC-Filter; Referenz in AP1/AP8 mit exzellenter Linearität, jedoch stark abhängig von voluminösen externen Induktivitäten.",
+    "explanationDe": "Hocheffizienter Schaltverstärker mit PWM- oder ΔΣ-Modulation und nachgeschaltetem LC-Filter; Referenz in AP1/AP8 mit exzellenter Linearität, jedoch stark abhängig von voluminösen externen Induktivitäten.",
     "source": "Aufgabenstellung, AP1 & AP8",
     "tags": ["Class-D", "对比基准", "AP1", "AP8", "Day 3"]
   },

@@ -237,7 +237,9 @@ def main():
         "spcp_reference": [],
     }
 
-    print("\n--- 1. CSCR M=N=4 Open-Loop vs Closed-Loop (Plain vs Deadband) ---")
+    print("\n--- 1. CSCR M=N=4 Unified Summary Table (20 kHz Audio BW) ---")
+    print(f"{'Mode':24s} | {'Level':>8s} | {'THD+N(20k)':>10s} | {'THD(20k)':>9s} | {'THD+N(200k)':>11s} | {'Err/Rip(mVpp)':>13s} | {'PRF':>6s}")
+    print("-" * 98)
     for dbfs in [0.0, -6.0, -20.0]:
         ol = simulate_cscr_audio("open_loop", amp_dbfs=dbfs)
         cl = simulate_cscr_audio("closed_loop", amp_dbfs=dbfs)
@@ -245,12 +247,13 @@ def main():
         results["cscr_open_loop"].append(ol)
         results["cscr_closed_loop"].append(cl)
         results["cscr_closed_loop_deadband"].append(cl_db)
-        print(
-            f"Level={dbfs:5.1f} dBFS | "
-            f"OL: THD={ol['thd_audio_20k_pct']:.3f}%, PRF={ol['prf_intrinsic']:.2f} | "
-            f"CL: THD+N={cl['thdn_audio_20k_pct']:.4f}%, PRF={cl['prf_intrinsic']:.2f} | "
-            f"CL+DB: THD+N={cl_db['thdn_audio_20k_pct']:.4f}%, Ripple={cl_db['peak_error_or_ripple_mVpp']:.1f}mVpp, PRF={cl_db['prf_intrinsic']:.2f}"
-        )
+        for row in (ol, cl, cl_db):
+            print(
+                f"{row['control_mode']:24s} | {dbfs:5.1f} dB | "
+                f"{row['thdn_audio_20k_pct']:9.4f}% | {row['thd_audio_20k_pct']:8.4f}% | "
+                f"{row['thdn_wide_200k_pct']:10.4f}% | {row['peak_error_or_ripple_mVpp']:13.2f} | "
+                f"{row['prf_intrinsic']:6.2f}"
+            )
 
     print("\n--- 2. SP-CP Discrete-Level Reference (Same 1 kHz / 20 kHz BW Testbench) ---")
     for levels in [33, 249]:
